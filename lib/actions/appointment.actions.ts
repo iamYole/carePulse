@@ -14,6 +14,7 @@ import {
   users,
 } from "../appwrite.config";
 import { parseStringify } from "../utils";
+import { Appointment } from "@/types/appwrite.types";
 
 export async function createAppointment(appointment: CreateAppointmentParams) {
   try {
@@ -41,6 +42,44 @@ export async function getAppointment(appointmentId: string) {
     });
 
     return parseStringify(appointment.rows[0]);
+  } catch (error) {
+    console.log(error);
+  }
+}
+
+export async function getRecentAppointments() {
+  try {
+    const appointments = await tables.listRows({
+      databaseId: DATABASE_ID!,
+      tableId: APPOINTMENT_TABLE_ID!,
+      queries: [Query.orderDesc("$createdAt")],
+    });
+
+    const initialCount = {
+      scheduledCount: 0,
+      pendingCount: 0,
+      cancelledCount: 0,
+    };
+
+    const count = (appointments.rows as unknown as Appointment[]).reduce((acc, appointment) => {
+      if (appointment.status === "scheduled") {
+        acc.scheduledCount += 1;
+      } else if (appointment.status === "pending") {
+        acc.pendingCount += 1;
+      } else if (appointment.status === "cancelled") {
+        acc.cancelledCount += 1;
+      }
+
+      return acc;
+    }, initialCount);
+
+    const data = {
+      totalCount: appointments.total,
+      ...count,
+      dataRows: appointments.rows,
+    };
+
+    return parseStringify(data);
   } catch (error) {
     console.log(error);
   }

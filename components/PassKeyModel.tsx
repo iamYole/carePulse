@@ -10,7 +10,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
-import { encryptKey } from "@/lib/utils";
+import { decryptKey, encryptKey } from "@/lib/utils";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
@@ -22,22 +22,25 @@ function PassKeyModel() {
   const [passkey, setPasskey] = useState("");
   const [error, setError] = useState("");
   const route = useRouter();
+  console.log(encryptKey);
 
   useEffect(() => {
+    const accessKey = encryptedKey && decryptKey(encryptedKey);
     if (path) {
-      if (passkey === process.env.NEXT_PUBLIC_ADMIN_PASSKEY) {
+      if (accessKey === process.env.NEXT_PUBLIC_ADMIN_PASSKEY) {
         // eslint-disable-next-line
         setOpen(false);
         route.push("/admin");
       } else {
         setOpen(true);
-        setError("Invalid Passkey");
+        setError(`Invalid Passkey`);
       }
     }
   }, [encryptedKey, passkey, path, route]);
 
   function closeModal() {
     setOpen(false);
+    setError("");
     route.push("/");
   }
   function validatePasskey(e: React.MouseEvent<HTMLButtonElement, MouseEvent>) {

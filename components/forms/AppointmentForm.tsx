@@ -12,16 +12,21 @@ import { CreateAppointmentSchema, getAppointmentSchema } from "@/lib/validation"
 import { Doctors } from "@/constants";
 import Image from "next/image";
 import { SelectItem } from "../ui/select";
-import { createAppointment } from "@/lib/actions/appointment.actions";
+import { createAppointment, updateAppointment } from "@/lib/actions/appointment.actions";
+import { Appointment } from "@/types/appwrite.types";
 
 function AppointmentForm({
   type,
   patientId,
   userId,
+  appointment,
+  setOpen,
 }: {
   type: "create" | "cancel" | "schedule";
   patientId: string;
   userId: string;
+  appointment?: Appointment;
+  setOpen: (open: boolean) => void;
 }) {
   const AppointmentFormValidation = getAppointmentSchema(type);
 
@@ -32,11 +37,11 @@ function AppointmentForm({
   const form = useForm<z.input<typeof AppointmentFormValidation>, unknown, z.output<typeof AppointmentFormValidation>>({
     resolver: zodResolver(AppointmentFormValidation),
     defaultValues: {
-      primaryPhysician: "",
-      schedule: new Date(),
-      reason: "",
-      note: "",
-      cancellationReason: "",
+      primaryPhysician: appointment ? appointment.primaryPhysician : "",
+      schedule: appointment ? new Date(appointment.schedule) : new Date(),
+      reason: appointment ? appointment.reason : "",
+      note: appointment ? appointment.note : "",
+      cancellationReason: appointment ? appointment.cancellationReason : "",
     },
   });
 
@@ -75,6 +80,25 @@ function AppointmentForm({
         if (newAppointment) form.reset();
         router.push(`/patients/${userId}/new-appointment/success?appointmentId=${newAppointment?.$id}`);
       } else {
+        if (!appointment) return;
+        const appointmentToUpdate = {
+          userId,
+          appointmentId: appointment?.$id,
+          appointment: {
+            primaryPhysician: data.primaryPhysician,
+            schedule: new Date(data.schedule),
+            status: status as Status,
+            cancellationReason: data.cancellationReason,
+          },
+          type,
+        };
+
+        const updatedAppointment = await updateAppointment(appointmentToUpdate);
+
+        if (updatedAppointment) {
+          setOpen(false);
+          form.reset();
+        }
       }
     } catch (error) {
       setIsLoading(false);
@@ -85,14 +109,21 @@ function AppointmentForm({
   return (
     <form id="form-rhf-demo" onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 flex-1">
       <section className="mb-12 space-y-4">
-        <h1 className="header">{type === "create" ? "New Appointment 📆" : "Cancel Appointment 🙈"}</h1>
+        {type === "create" && (
+          <>
+            <h1 className="header">New {type} Appointment</h1>
+            <p className="text-dark-700">Request a new appointment in 10 secs</p>
+          </>
+        )}
+
+        {/* <h1 className="header">{type === "create" ? "New Appointment 📆" : "Cancel Appointment 🙈"}</h1>
         <p className="text-dark-700">
-          {type === "create" ? "Request a new appointment in 10 secs" : "Canel your appointment"}{" "}
-        </p>
+          {type === "create" ? "Request a new appointment in 10 secs" : "Canel your appointment"}
+        </p> */}
       </section>
 
       <FieldGroup>
-        {type === "create" && (
+        {type !== "cancel" && (
           <>
             <CustomFormField
               fieldType={FormFieldType.SELECT}
@@ -163,7 +194,7 @@ function AppointmentForm({
           isLoading={isLoading}
           className={`${type === "cancel" ? "shad-danger-btn" : "shad-primary-btn"} w-full`}
         >
-          {type === "create" ? "Create Appointment" : "Cancel Appointment"}
+          {type !== "cancel" ? "Schedule Appointment" : "Cancel Appointment"}
         </SubmitButton>
       </Field>
     </form>

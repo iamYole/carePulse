@@ -47,7 +47,7 @@ declare interface RegisterUserParams {
 
 declare type CreateAppointmentParams = {
   userId: string;
-  patient: string;
+  patient: string | RegisterUserParams;
   primaryPhysician: string;
   reason: string;
   schedule: Date;

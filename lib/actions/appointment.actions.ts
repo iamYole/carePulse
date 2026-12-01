@@ -7,13 +7,14 @@ import {
   DATABASE_ID,
   databse,
   ENDPOINT,
+  messaging,
   PATIENT_TABLE_ID,
   PROJECT_ID,
   storage,
   tables,
   users,
 } from "../appwrite.config";
-import { parseStringify } from "../utils";
+import { formatDateTime, parseStringify } from "../utils";
 import { Appointment } from "@/types/appwrite.types";
 import { revalidatePath } from "next/cache";
 
@@ -97,10 +98,31 @@ export async function updateAppointment({ appointmentId, userId, appointment, ty
 
     if (!updateAppointment) throw new Error("Appointment not updated");
 
-    // send a successful sms confirmation
+    const smsMessage = `
+    Hi, its CarePulse. 
+    ${type === "schedule" ? `Your appointment has been scheduled for ${formatDateTime(appointment.schedule).dateTime} with Dr. ${appointment.primaryPhysician}` : `We regret to inform you that your appointent has been cancelled. Reason: ${appointment.cancellationReason}`}
+ 
+    `;
+
+    await sendSMSNotification(userId, smsMessage);
+
     revalidatePath("/admin");
 
     return parseStringify(updatedAppointment);
+  } catch (error) {
+    console.log(error);
+  }
+}
+
+export async function sendSMSNotification(userId: string, content: string) {
+  try {
+    const message = await messaging.createSMS({
+      messageId: ID.unique(),
+      content: content,
+      topics: [],
+      users: [userId],
+    });
+    return parseStringify(message);
   } catch (error) {
     console.log(error);
   }

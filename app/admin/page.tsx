@@ -2,6 +2,7 @@ import StatCard from "@/components/StatCard";
 import { columns } from "@/components/table/Columns";
 import { DataTable } from "@/components/table/data-table";
 import { getRecentAppointments } from "@/lib/actions/appointment.actions";
+import { Appointment } from "@/types/appwrite.types";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -43,7 +44,7 @@ async function AdminDashboardContent() {
             icon="/assets/icons/cancelled.svg"
           />
         </section>
-        <DataTable columns={columns} data={appointments.dataRows} />
+        <DataTable columns={columns} data={appointments.dataRows as unknown as Appointment[]} />
       </main>
     </div>
   );

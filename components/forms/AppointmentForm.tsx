@@ -1,19 +1,19 @@
 "use client";
 
+import { Doctors } from "@/constants";
+import { createAppointment, updateAppointment } from "@/lib/actions/appointment.actions";
+import { getAppointmentSchema } from "@/lib/validation";
+import { Appointment } from "@/types/appwrite.types";
 import { zodResolver } from "@hookform/resolvers/zod";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
-import React, { useState } from "react";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
 import z from "zod";
 import CustomFormField, { FormFieldType } from "../CustomFormField";
-import { Field, FieldGroup } from "../ui/field";
 import SubmitButton from "../SubmitButton";
-import { useForm } from "react-hook-form";
-import { CreateAppointmentSchema, getAppointmentSchema } from "@/lib/validation";
-import { Doctors } from "@/constants";
-import Image from "next/image";
+import { Field, FieldGroup } from "../ui/field";
 import { SelectItem } from "../ui/select";
-import { createAppointment, updateAppointment } from "@/lib/actions/appointment.actions";
-import { Appointment } from "@/types/appwrite.types";
 
 function AppointmentForm({
   type,
@@ -26,7 +26,7 @@ function AppointmentForm({
   patientId: string;
   userId: string;
   appointment?: Appointment;
-  setOpen: (open: boolean) => void;
+  setOpen?: (open: boolean) => void;
 }) {
   const AppointmentFormValidation = getAppointmentSchema(type);
 
@@ -41,7 +41,7 @@ function AppointmentForm({
       schedule: appointment ? new Date(appointment.schedule) : new Date(),
       reason: appointment ? appointment.reason : "",
       note: appointment ? appointment.note : "",
-      cancellationReason: appointment ? appointment.cancellationReason : "",
+      cancellationReason: appointment?.cancellationReason || "",
     },
   });
 
@@ -96,7 +96,7 @@ function AppointmentForm({
         const updatedAppointment = await updateAppointment(appointmentToUpdate);
 
         if (updatedAppointment) {
-          setOpen(false);
+          setOpen?.(false);
           form.reset();
         }
       }

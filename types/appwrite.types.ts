@@ -4,7 +4,7 @@ export interface Patient {
   $updatedAt: string;
 
   //   userId: string;
-  fullname: string;
+  fullName: string;
   email: string;
   phone: string;
   birthDate: Date;

@@ -1,50 +1,12 @@
 import StatCard from "@/components/StatCard";
+import { columns } from "@/components/table/Columns";
+import { DataTable } from "@/components/table/data-table";
 import { getRecentAppointments } from "@/lib/actions/appointment.actions";
 import Image from "next/image";
 import Link from "next/link";
-import React, { Suspense } from "react";
-import { columns, Payment } from "@/components/table/Columns";
-import { DataTable } from "@/components/table/data-table";
-
-async function getData(): Promise<Payment[]> {
-  // Fetch data from your API here.
-  return [
-    {
-      id: "728ed52f",
-      amount: 100,
-      status: "pending",
-      email: "m@example.com",
-    },
-    {
-      id: "728ed52f",
-      amount: 100,
-      status: "pending",
-      email: "m@example.com",
-    },
-    {
-      id: "728ed52f",
-      amount: 100,
-      status: "pending",
-      email: "m@example.com",
-    },
-    {
-      id: "728ed52f",
-      amount: 100,
-      status: "pending",
-      email: "m@example.com",
-    },
-    {
-      id: "728ed52f",
-      amount: 100,
-      status: "pending",
-      email: "m@example.com",
-    },
-    // ...
-  ];
-}
+import { Suspense } from "react";
 
 async function AdminDashboardContent() {
-  const data = await getData();
   const appointments = await getRecentAppointments();
   if (!appointments) return;
 
@@ -81,7 +43,7 @@ async function AdminDashboardContent() {
             icon="/assets/icons/cancelled.svg"
           />
         </section>
-        <DataTable columns={columns} data={data} />
+        <DataTable columns={columns} data={appointments.dataRows} />
       </main>
     </div>
   );

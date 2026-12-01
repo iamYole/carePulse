@@ -15,6 +15,7 @@ import {
 } from "../appwrite.config";
 import { parseStringify } from "../utils";
 import { Appointment } from "@/types/appwrite.types";
+import { revalidatePath } from "next/cache";
 
 export async function createAppointment(appointment: CreateAppointmentParams) {
   try {
@@ -52,7 +53,7 @@ export async function getRecentAppointments() {
     const appointments = await tables.listRows({
       databaseId: DATABASE_ID!,
       tableId: APPOINTMENT_TABLE_ID!,
-      queries: [Query.orderDesc("$createdAt")],
+      queries: [Query.orderDesc("$createdAt"), Query.select(["*", "patient.*"])],
     });
 
     const initialCount = {
@@ -80,6 +81,26 @@ export async function getRecentAppointments() {
     };
 
     return parseStringify(data);
+  } catch (error) {
+    console.log(error);
+  }
+}
+
+export async function updateAppointment({ appointmentId, userId, appointment, type }: UpdateAppointmentParams) {
+  try {
+    const updatedAppointment = await tables.updateRow({
+      databaseId: DATABASE_ID!,
+      tableId: APPOINTMENT_TABLE_ID!,
+      rowId: appointmentId,
+      data: appointment,
+    });
+
+    if (!updateAppointment) throw new Error("Appointment not updated");
+
+    // send a successful sms confirmation
+    revalidatePath("/admin");
+
+    return parseStringify(updatedAppointment);
   } catch (error) {
     console.log(error);
   }
